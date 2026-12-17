@@ -434,7 +434,7 @@ function offerHTML(o){
   const shown=o.final??o.promo;
   const strike=(o.base&&shown!=null&&o.base>shown)?`<s>${eur(o.base)}</s>`:"";
   const mid=(o.odr&&o.promo!=null&&o.final!=null&&o.promo!==o.final)?`<span class="meta">${eur(o.promo)} en caisse</span>`:"";
-  const link=o.url?` · <a href="${o.url}">voir l'offre</a>`:"";
+  const link=o.url?` · <a href="${o.url}" target="_blank" rel="noopener">${ONLINE.includes(o.store)?"voir sur le site du vendeur":"voir sur le site du magasin"}</a>`:"";
   return {main:`<b></b><div class="meta">${sub} · jusqu'au ${fmtD(o.to)}${link}</div><div>${badges.join("")}</div>`,price:`${strike}<b>${shown==null?o.mech:eur(shown)+(o.manual&&o.kg!=null?"/kg":"")}</b>${mid}`};
 }
 function renderRes(){
