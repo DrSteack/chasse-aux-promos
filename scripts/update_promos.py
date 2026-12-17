@@ -14,6 +14,10 @@ CONSO = re.compile(r"gel douche|douche|shampo|dentifrice|d[ée]odorant|savon|lam
                    r"liti[èe]re|p[âa]t[ée]e", re.I)
 EXCLUDE = re.compile(r"\bodr\b|rembours|cashback|cash back|cagnotte|bon d.achat|coupon|code promo|"
                      r"metro\b|promocash|professionnel|parrainage|offert pour l.achat|gratuit apr[èe]s", re.I)
+# Objets durables, jouets, restaurants : hors courses du quotidien
+NOT_CONSO = re.compile(r"\bjeux?\b|jouet|peluche|construction|lego|robot|presse-|four [àa]|appareil|machine [àa]|"
+                       r"cafeti[èe]re|blender|mixeur|po[êe]le|casserole|ustensile|kit de brassage|d[îi]nette|"
+                       r"burger king|mcdonald|kfc|restaurant|uber eats|deliveroo|r[ée]duction d[èe]s|\d+\s*% de r[ée]duction", re.I)
 IN_STORE = {"intermarche": "Intermarché", "lidl": "Lidl", "auchan": "Auchan", "super u": "Super U",
             "hyper u": "Super U", "systeme u": "Super U", "coursesu": "Super U", "u express": "Super U",
             "aldi": "Aldi", "netto": "Netto", "action": "Action"}
@@ -101,6 +105,7 @@ def main(path="promos.json"):
                 continue
             # Offres sous condition d'achat, bons d'achat, ou magasins hors Haute-Garonne
             if re.match(r"\W*(d[èe]s \d|bon de|bon d.achat|\d+\s*€ offerts?)", title, re.I): continue
+            if NOT_CONSO.search(title): continue
             dep = re.search(r"\((\d{2}|2[AB])\)", title)
             if dep and dep.group(1) != "31": continue
             if g == "sante-et-cosmetiques" and not CONSO.search(title): continue
