@@ -124,6 +124,10 @@ def main(path="promos.json"):
     now = dt.datetime.now(dt.timezone(dt.timedelta(hours=1)))
     today = now.date().isoformat()
     keep = [o for o in data["offers"] if not o.get("auto") and (o.get("to") or "9999") >= today]
+    # Les liens doivent mener au magasin, pas au site où la promo a été repérée
+    for o in keep:
+        if re.search(r"dealabs|anti-crise|promocatalogues|catalogue-promo|bonial|tiendeo|ma-reduc|igraal", o.get("url") or "", re.I):
+            o["url"] = store_link(o.get("store", ""), o.get("brand", ""), (o.get("brand", "") + " " + o.get("product", "")).strip(), "")
     seen, new, errors = set(), [], []
     for g in GROUPS:
         try:
