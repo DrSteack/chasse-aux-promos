@@ -2,7 +2,7 @@
 """Mise à jour automatique de promos.json à partir des flux RSS Dealabs.
 Lancé par GitHub Actions toutes les 4 heures (voir .github/workflows/update.yml).
 Règles : sites pour particuliers uniquement, pas de coupons / ODR / cashback / cagnotte."""
-import json, re, sys, datetime as dt, urllib.request, xml.etree.ElementTree as ET
+import json, re, sys, datetime as dt, urllib.request, urllib.parse, xml.etree.ElementTree as ET
 from email.utils import parsedate_to_datetime
 
 GROUPS = ["epicerie-courses-supermarches", "epicerie", "cafe-en-grain", "papier-toilette",
@@ -67,6 +67,46 @@ def size_unit(title, price):
         return m.group(0), f"{fr(price / int(m.group(1)))} €/couche"
     return "", ""
 
+SEARCH = {
+    "Amazon": "https://www.amazon.fr/s?k={q}",
+    "Cdiscount": "https://www.cdiscount.com/search/10/{p}.html",
+    "Carrefour.fr": "https://www.carrefour.fr/s?q={q}",
+    "Leclerc Drive": "https://www.e.leclerc/recherche?q={q}",
+    "Intermarché": "https://www.intermarche.com/recherche/{p}",
+    "Auchan": "https://www.auchan.fr/recherche?text={q}",
+    "Lidl": "https://www.lidl.fr/q/search?q={q}",
+    "Aldi": "https://www.aldi.fr/recherche.html?query={q}",
+    "Netto": "https://www.netto.fr/catalogue/",
+    "Action": "https://www.action.com/fr-fr/search/?q={q}",
+    "Super U": "https://www.coursesu.com/recherche?q={q}",
+}
+SHOP_HOSTS = re.compile(r"https?://(?:www\.)?(amazon\.fr|cdiscount\.com|carrefour\.fr|e\.leclerc|auchan\.fr|"
+                        r"intermarche\.com|lidl\.fr|aldi\.fr|netto\.fr|action\.com|coursesu\.com|[a-z0-9.-]+\.(?:fr|com))"
+                        r"/[^\s\"'<>]+", re.I)
+
+def store_link(store, merchant, product, desc):
+    """Lien vers le site du magasin ou du vendeur, jamais vers le site où le bon plan a été repéré."""
+    for m in SHOP_HOSTS.finditer(desc or ""):
+        u = m.group(0)
+        if "dealabs" in u or "pepper" in u or re.search(r"\.(jpe?g|png|gif|webp)\b", u, re.I):
+            continue
+        host = m.group(1).lower()
+        tok = re.sub(r"[^a-z0-9]", "", strip_acc(merchant))
+        if not tok or tok[:5] not in host.replace("-", "").replace(".", ""):
+            continue  # lien vers un autre site que le vendeur
+        u = u.split("?")[0].split("#")[0]
+        if "amazon.fr" in u:
+            dp = re.search(r"/(?:dp|gp/product)/([A-Z0-9]{10})", u)
+            u = f"https://www.amazon.fr/dp/{dp.group(1)}" if dp else u
+        return u
+    words = re.sub(r"\(.*?\)|\[.*?\]", " ", product)
+    words = re.sub(r"^(lot|pack|paquet|sac|sachet|bouteille|pot|bidon)s? de (\d+ )?", "", words.strip(), flags=re.I)
+    kw = " ".join(words.replace(",", " ").split()[:7])
+    q, p = urllib.parse.quote_plus(kw), urllib.parse.quote(kw)
+    if store in SEARCH:
+        return SEARCH[store].format(q=q, p=p)
+    return "https://www.google.com/search?q=" + urllib.parse.quote_plus(merchant + " ") + q
+
 def store_of(merchant):
     k = strip_acc(merchant or "")
     for key, v in IN_STORE.items():
@@ -124,7 +164,7 @@ def main(path="promos.json"):
                         "to": (pub + dt.timedelta(days=7)).date().isoformat(), "card": "", "unit": unit,
                         "note": ("Vendu par " + merchant + " · " if store == "En ligne" and merchant else "") +
                                 "Date de fin non précisée : vérifier l'offre",
-                        "url": link, "auto": True})
+                        "url": store_link(store, merchant, clean_title(title) or title, desc), "auto": True})
     if not new and errors:
         print("Aucun flux lisible :", errors); sys.exit(1)
     offers = keep + new
