@@ -229,6 +229,7 @@ async function loadData(){
   DATA = await r.json();
   const d=new Date(DATA.updated);
   $("dataInfo").textContent=`${DATA.offers.length} promos · mises à jour le ${d.toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"})} à ${d.toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"})}`;
+  if(Date.now()-d>2*864e5) $("dataInfo").textContent+=" · ⚠️ promos de plus de 2 jours";
   $("foot").innerHTML = DATA.note+"<br>Sources : "+DATA.sources.map(s=>`<a href="${s.url}">${s.name}</a>`).join(" · ");
   (DATA.mdd||[]).forEach(m=>{m.hay=norm(m.product+" "+(m.cat||""))});
   DATA.offers.forEach(o=>{ if(o.odr){o.final=o.promo; o.odr="";} });
