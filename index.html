@@ -60,9 +60,11 @@ button:disabled{opacity:.5}
 .top .line{align-items:flex-start}
 .small{font-size:12px;color:var(--mut)}
 a{color:var(--g)}
-.hide{display:none}
+.hide{display:none!important}
+.opts{grid-template-columns:minmax(0,1fr)}
+.opts label>select,.opts label>input[type=text]{flex:1;min-width:0;width:auto}
 .tabs{display:flex;gap:6px;margin-bottom:12px}
-.tabs button{flex:1;background:#fff;border:1px solid var(--line);color:var(--ink)}
+.tabs button{flex:1;padding:10px 6px;font-size:15px;background:#fff;border:1px solid var(--line);color:var(--ink)}
 .tabs button.on{background:var(--g);color:#fff;border-color:var(--g)}
 </style>
 </head>
@@ -76,6 +78,7 @@ a{color:var(--g)}
     <button id="tabList" class="on">Ma liste</button>
     <button id="tabRes">Résultat</button>
     <button id="tabTop">Top promos</button>
+    <button id="tabMenu">Menus</button>
   </div>
 
   <section id="pList">
@@ -137,6 +140,30 @@ a{color:var(--g)}
     </div>
   </section>
 
+  <section id="pMenu" class="hide">
+    <div class="card">
+      <h2>🍽️ Menus selon mon budget</h2>
+      <div class="opts">
+        <label>Budget (€) <input type="text" id="mBudget" inputmode="decimal" placeholder="ex. 80"></label>
+        <label>Durée <select id="mDays"><option value="3">3 jours</option><option value="5">5 jours</option><option value="7" selected>7 jours</option><option value="10">10 jours</option><option value="14">14 jours</option></select></label>
+        <label>Personnes <select id="mPpl"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></label>
+        <label>Repas <select id="mMeals"><option value="2">Déjeuner + dîner</option><option value="1">Dîner seulement</option></select></label>
+        <label><input type="checkbox" id="mBreak" checked> <span>Petit-déjeuner <span class="small">(pain, beurre, confiture, lait, café)</span></span></label>
+        <label><input type="checkbox" id="mDess" checked> Dessert (yaourt ou fruit)</label>
+        <div><b style="font-size:15px">Allergies / régime</b>
+          <div class="stores" id="mAllerg" style="margin-top:6px"></div></div>
+        <label style="display:block">Aliments que je n'aime pas
+          <input type="text" id="mDislike" placeholder="ex. champignons, lentilles, poisson" style="width:100%;margin-top:4px"></label>
+        <p class="small" style="margin:0">Vos choix sont enregistrés sur ce téléphone. Allergies : vérifiez toujours les étiquettes (traces possibles).</p>
+        <label>Magasins <select id="mMode"><option value="multi">Plusieurs magasins (le moins cher)</option><option value="one">Un seul magasin</option></select></label>
+        <label id="mStoreRow" class="hide">Magasin <select id="mStore"></select></label>
+      </div>
+      <button class="primary" id="mGo" style="margin-top:12px">Créer mes menus</button>
+      <div class="status" id="mStatus"></div>
+    </div>
+    <div id="menuOut"></div>
+  </section>
+
   <p class="small" id="foot"></p>
 </main>
 
@@ -196,7 +223,7 @@ function manualOffers(){
 }
 
 // ---------- UI de base
-function tab(id){for(const [b,p] of [["tabList","pList"],["tabRes","pRes"],["tabTop","pTop"]]){$(b).classList.toggle("on",b===id);$(p).classList.toggle("hide",b!==id)}window.scrollTo(0,0)}
+function tab(id){for(const [b,p] of [["tabList","pList"],["tabRes","pRes"],["tabTop","pTop"],["tabMenu","pMenu"]]){$(b).classList.toggle("on",b===id);$(p).classList.toggle("hide",b!==id)}window.scrollTo(0,0)}
 $("tabList").onclick=()=>tab("tabList");$("tabRes").onclick=()=>tab("tabRes");$("tabTop").onclick=()=>{tab("tabTop");renderTop()};
 
 function renderList(){
@@ -447,7 +474,7 @@ function renderRes(){
     const isOnline=ONLINE.includes(s);
     const shop=isOnline?{name:DRIVE[s]||"Achat en ligne, livraison à domicile",addr:"",d:null,lat:null}:s==="Boucherie"?((NEAR.Boucherie||[]).find(x=>by[s].some(p=>norm(p.choice.brand).includes(norm(x.name).trim())))||{name:by[s][0].choice.brand,addr:"",d:null,lat:null}):NEAR[s][0];
     const maps=shop.lat!=null?`https://www.google.com/maps/dir/?api=1&destination=${shop.lat},${shop.lon}`:"";
-    html+=`<div class="card store"><h3>${s==="Boucherie"?"🥩 ":isOnline?"🌐 ":""}${s} <span class="small">(${by[s].length} article${by[s].length>1?"s":""})</span></h3><div class="where">${shop.name}${shop.addr?", "+shop.addr:""}${shop.d!=null?" · "+shop.d.toFixed(1).replace(".",",")+" km":""}${maps?` · <a href="${maps}">Itinéraire</a>`:""}</div>`;
+    html+=`<div class="card store"><h3>${s==="Boucherie"?"🥩 ":isOnline?"🌐 ":""}${s} <span class="small">(${by[s].length} article${by[s].length>1?"s":""})</span></h3><div class="where">${esc(shop.name)}${shop.addr?", "+shop.addr:""}${shop.d!=null?" · "+shop.d.toFixed(1).replace(".",",")+" km":""}${maps?` · <a href="${maps}">Itinéraire</a>`:""}</div>`;
     for(const p of by[s]){
       const o=p.choice, h=offerHTML(o), key=p.term;
       if(o.promo!=null) caisse+=o.promo; if(o.final!=null) apres+=o.final; if(o.base!=null&&o.final!=null) normal+=o.base; else if(o.final!=null) normal+=o.final;
@@ -498,6 +525,239 @@ $("topSearch").oninput=renderTop;$("topStore").onchange=renderTop;$("topNear").o
 renderList();renderStores();renderManual();
 loadData().catch(e=>{$("dataInfo").textContent="Promos indisponibles hors connexion"});
 if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(()=>{});
+
+// ---------- Menus selon un budget
+// Ingrédients : terme de recherche, unité, prix moyen estimé (si aucune promo ni prix relevé), taille d'achat
+const ING = {
+  "pates":{n:"Pâtes",u:"kg",ref:1.0,pk:0.5},
+  "riz":{n:"Riz",u:"kg",ref:1.3,pk:1},
+  "couscous":{n:"Semoule couscous",u:"kg",ref:1.1,pk:1},
+  "pommes de terre":{n:"Pommes de terre",u:"kg",ref:1.5,pk:2.5,x:/rissol|puree|chips|frite|poelee|rosti|gratin|surgel/},
+  "oeufs":{n:"Œufs",u:"u",ref:0.27,pk:12},
+  "poulet":{n:"Filets de poulet",u:"kg",ref:11,pk:0.5,s:"poulet filet",x:/cordon|pane|nugget|roti|cuit|tranche/},
+  "cuisses de poulet":{n:"Cuisses de poulet",u:"kg",ref:5.5,pk:1},
+  "steak hache":{n:"Steaks hachés",u:"kg",ref:10,pk:0.5},
+  "porc":{n:"Échine / côtes de porc",u:"kg",ref:8,pk:0.6},
+  "saucisses":{n:"Saucisses",u:"kg",ref:7,pk:0.5},
+  "jambon":{n:"Jambon",u:"kg",ref:10,pk:0.2},
+  "lardons":{n:"Lardons",u:"kg",ref:9,pk:0.2},
+  "thon":{n:"Thon en boîte",u:"kg",ref:9,pk:0.14},
+  "poisson":{n:"Filets de poisson blanc (surgelés)",u:"kg",ref:10,pk:0.4,s:"colin"},
+  "lentilles":{n:"Lentilles",u:"kg",ref:2.5,pk:0.5},
+  "pois chiches":{n:"Pois chiches (conserve)",u:"kg",ref:2,pk:0.4},
+  "haricots verts":{n:"Haricots verts",u:"kg",ref:2.4,pk:0.8},
+  "carottes":{n:"Carottes",u:"kg",ref:1.4,pk:1},
+  "courgettes":{n:"Courgettes",u:"kg",ref:2.5,pk:1},
+  "tomates":{n:"Tomates",u:"kg",ref:3,pk:1},
+  "oignons":{n:"Oignons",u:"kg",ref:1.8,pk:1},
+  "champignons":{n:"Champignons de Paris",u:"kg",ref:4.3,pk:0.25},
+  "ratatouille":{n:"Ratatouille (conserve)",u:"kg",ref:1.8,pk:0.75},
+  "salade":{n:"Salade",u:"u",ref:1,pk:1},
+  "sauce tomate":{n:"Sauce tomate",u:"kg",ref:1.9,pk:0.5},
+  "creme fraiche":{n:"Crème fraîche",u:"L",ref:2.6,pk:0.2},
+  "emmental":{n:"Emmental râpé",u:"kg",ref:7.7,pk:0.2},
+  "mozzarella":{n:"Mozzarella",u:"kg",ref:8,pk:0.125},
+  "lait":{n:"Lait",u:"L",ref:1,pk:1,x:/avoine|soja|amande|chocolat|concentre|coco/},
+  "beurre":{n:"Beurre",u:"kg",ref:9.5,pk:0.25,x:/cacahuete|biscuit|sable|croissant|brioche|petit beurre/},
+  "farine":{n:"Farine",u:"kg",ref:0.55,pk:1},
+  "pain":{n:"Pain",u:"kg",ref:3,pk:0.25,s:"baguette"},
+  "pate a pizza":{n:"Pâte à pizza",u:"u",ref:1.3,pk:1},
+  "tortillas":{n:"Tortillas",u:"u",ref:0.35,pk:8},
+  "yaourt":{n:"Yaourts",u:"kg",ref:1.3,pk:1.5},
+  "pommes":{n:"Pommes",u:"kg",ref:2.2,pk:1.5,x:/terre|rissol|puree|chips|frite|compote|jus|rosti/},
+  "bananes":{n:"Bananes",u:"kg",ref:1.9,pk:1},
+  "huile":{n:"Huile",u:"L",ref:1.6,pk:1},
+  "cafe":{n:"Café",u:"kg",ref:9,pk:0.25},
+  "confiture":{n:"Confiture",u:"kg",ref:3.3,pk:0.37},
+  "cereales":{n:"Céréales",u:"kg",ref:3.2,pk:0.5}
+};
+// Recettes : quantités par personne
+const RECIPES = [
+  {n:"Spaghetti bolognaise",i:{"pates":0.1,"steak hache":0.08,"sauce tomate":0.1,"oignons":0.03,"emmental":0.015}},
+  {n:"Pâtes carbonara",i:{"pates":0.1,"lardons":0.05,"creme fraiche":0.04,"oeufs":0.5,"emmental":0.015}},
+  {n:"Gratin de pâtes au jambon",i:{"pates":0.1,"jambon":0.05,"creme fraiche":0.04,"emmental":0.03}},
+  {n:"Pâtes au thon et tomate",i:{"pates":0.1,"thon":0.05,"sauce tomate":0.1,"oignons":0.02}},
+  {n:"Poulet rôti, pommes de terre",i:{"cuisses de poulet":0.25,"pommes de terre":0.25,"huile":0.01}},
+  {n:"Poulet à la crème, riz",i:{"poulet":0.12,"riz":0.08,"creme fraiche":0.04,"champignons":0.05}},
+  {n:"Poulet curry, riz",i:{"poulet":0.12,"riz":0.08,"creme fraiche":0.03,"oignons":0.03}},
+  {n:"Steak haché, haricots verts",i:{"steak hache":0.12,"haricots verts":0.2}},
+  {n:"Hachis Parmentier",i:{"steak hache":0.1,"pommes de terre":0.25,"lait":0.05,"beurre":0.01,"emmental":0.02,"oignons":0.03}},
+  {n:"Chili con carne, riz",i:{"steak hache":0.08,"riz":0.07,"sauce tomate":0.1,"oignons":0.03,"pois chiches":0.08}},
+  {n:"Côtes de porc, lentilles",i:{"porc":0.15,"lentilles":0.08,"carottes":0.07,"oignons":0.02}},
+  {n:"Saucisses, purée maison",i:{"saucisses":0.15,"pommes de terre":0.25,"lait":0.05,"beurre":0.01}},
+  {n:"Saucisses-lentilles",i:{"saucisses":0.12,"lentilles":0.08,"carottes":0.07,"oignons":0.03}},
+  {n:"Omelette aux pommes de terre",i:{"oeufs":2.5,"pommes de terre":0.2,"oignons":0.03,"huile":0.01}},
+  {n:"Omelette champignons, salade",i:{"oeufs":2.5,"champignons":0.08,"salade":0.25}},
+  {n:"Quiche lorraine, salade",i:{"farine":0.06,"beurre":0.03,"oeufs":1,"lardons":0.05,"creme fraiche":0.05,"lait":0.05,"salade":0.25}},
+  {n:"Pizza maison jambon-fromage",i:{"pate a pizza":0.5,"sauce tomate":0.06,"jambon":0.04,"mozzarella":0.06}},
+  {n:"Poisson blanc, riz, carottes",i:{"poisson":0.13,"riz":0.08,"carottes":0.12,"beurre":0.01}},
+  {n:"Poisson pané maison, haricots verts",i:{"poisson":0.13,"farine":0.02,"oeufs":0.5,"haricots verts":0.2}},
+  {n:"Riz cantonais",i:{"riz":0.09,"oeufs":1,"jambon":0.04,"haricots verts":0.05,"oignons":0.02}},
+  {n:"Ratatouille, œufs au plat, riz",i:{"ratatouille":0.2,"oeufs":2,"riz":0.07}},
+  {n:"Couscous poulet-légumes",i:{"couscous":0.08,"cuisses de poulet":0.2,"carottes":0.1,"courgettes":0.12,"pois chiches":0.06}},
+  {n:"Gratin de courgettes",i:{"courgettes":0.3,"creme fraiche":0.04,"emmental":0.03,"oeufs":1,"pain":0.05}},
+  {n:"Croque-monsieur, salade",i:{"pain":0.1,"jambon":0.04,"emmental":0.03,"beurre":0.01,"salade":0.25}},
+  {n:"Wraps poulet-crudités",i:{"tortillas":2,"poulet":0.08,"tomates":0.08,"salade":0.15}},
+  {n:"Soupe de légumes, tartines fromage",i:{"carottes":0.12,"pommes de terre":0.12,"courgettes":0.12,"oignons":0.03,"pain":0.08,"emmental":0.03}},
+  {n:"Salade composée thon-œufs",i:{"salade":0.3,"thon":0.05,"oeufs":1,"tomates":0.1,"pommes de terre":0.12}},
+  {n:"Lentilles à la tomate, œuf dur",i:{"lentilles":0.09,"sauce tomate":0.08,"oeufs":1,"oignons":0.03}},
+  {n:"Gratin dauphinois, jambon",i:{"pommes de terre":0.3,"lait":0.12,"creme fraiche":0.04,"jambon":0.05}},
+  {n:"Pâtes aux champignons et crème",i:{"pates":0.1,"champignons":0.1,"creme fraiche":0.05,"emmental":0.015}}
+];
+const BREAKFAST = {"pain":0.08,"beurre":0.01,"confiture":0.02,"lait":0.2,"cafe":0.012};
+const DESSERT = [{"yaourt":0.125},{"pommes":0.15},{"bananes":0.15}];
+const FOOD_STORES = ["Intermarché","Lidl","Auchan","Super U","Aldi","Netto"];
+const STORE_SEARCH = {
+  "Intermarché":q=>"https://www.intermarche.com/recherche/"+encodeURIComponent(q),
+  "Lidl":q=>"https://www.lidl.fr/q/search?q="+encodeURIComponent(q),
+  "Auchan":q=>"https://www.auchan.fr/recherche?text="+encodeURIComponent(q),
+  "Super U":q=>"https://www.coursesu.com/recherche?q="+encodeURIComponent(q),
+  "Aldi":q=>"https://www.aldi.fr/recherche.html?query="+encodeURIComponent(q),
+  "Netto":q=>"https://www.netto.fr/catalogue/"
+};
+// Prix au kilo (ou au litre, à la pièce) d'un ingrédient dans un magasin : promo en cours, sinon prix relevé, sinon estimation
+function ingPrice(key, st){
+  const g=ING[key], term=g.s||key; let best=null;
+  if(DATA){
+    for(const o of candidates(term,[st],false)){
+      if(o.kg==null||(o.per||"kg")!==(g.u==="u"?"u":g.u)) continue;
+      if(g.x&&g.x.test(norm(o.product))) continue;
+      if(!best||o.kg<best.p) best={p:o.kg,src:"promo",o};
+    }
+    for(const m of mddFor(term).filter(m=>m.store===st&&!(g.x&&g.x.test(norm(m.product))))){
+      const nq=m.qty||+((/(\d+)/.exec(m.size||m.product)||[])[1]||0); const p=g.u==="u"?(m.per==="u"&&nq?m.price/nq:null):(m.per===g.u?m.kg:null);
+      if(p!=null&&(!best||p<best.p)) best={p,src:"relevé",m};
+    }
+  }
+  return best||{p:g.ref,src:"estimé"};
+}
+
+const ALLERG = {
+  "Gluten":["pates","couscous","farine","pain","pate a pizza","tortillas","cereales"],
+  "Lait / lactose":["lait","beurre","creme fraiche","emmental","mozzarella","yaourt"],
+  "Œufs":["oeufs"],
+  "Poisson":["thon","poisson"],
+  "Sans porc":["porc","saucisses","jambon","lardons"],
+  "Végétarien":["poulet","cuisses de poulet","steak hache","porc","saucisses","jambon","lardons","thon","poisson"]
+};
+const MPREF_IDS=["mBudget","mDays","mPpl","mMeals","mBreak","mDess","mMode","mStore","mDislike"];
+function savePrefs(){
+  const p={allerg:[...document.querySelectorAll("#mAllerg input:checked")].map(i=>i.value)};
+  MPREF_IDS.forEach(id=>{const el=$(id);p[id]=el.type==="checkbox"?el.checked:el.value});
+  store.set("menuPrefs",p);
+}
+function loadPrefs(){
+  const p=store.get("menuPrefs",{});
+  $("mAllerg").innerHTML=Object.keys(ALLERG).map(a=>`<label><input type="checkbox" value="${a}"${(p.allerg||[]).includes(a)?" checked":""}> ${a}</label>`).join("");
+  MPREF_IDS.forEach(id=>{const el=$(id);if(p[id]==null)return;if(el.type==="checkbox")el.checked=p[id];else el.value=p[id]});
+  $("mStoreRow").classList.toggle("hide",$("mMode").value!=="one");
+  document.querySelectorAll("#pMenu input, #pMenu select").forEach(el=>el.addEventListener("change",savePrefs));
+}
+// Ingrédients exclus (allergies + aliments non aimés)
+function excludedIngs(){
+  const ex=new Set();
+  document.querySelectorAll("#mAllerg input:checked").forEach(i=>ALLERG[i.value].forEach(k=>ex.add(k)));
+  const words=$("mDislike").value.split(/[,;\n]+/).map(w=>norm(w).trim()).filter(w=>w.length>2);
+  for(const k in ING){
+    const hay=norm(k+" "+ING[k].n);
+    if(words.some(w=>w.split(" ").every(x=>hay.includes(" "+x)||hay.includes(" "+x.replace(/s$/,""))))) ex.add(k);
+  }
+  return {ex,words};
+}
+function buildMenus(){
+  savePrefs();
+  const {ex,words}=excludedIngs();
+  const recipes=RECIPES.filter(r=>!Object.keys(r.i).some(k=>ex.has(k))&&!words.some(w=>norm(r.n).includes(" "+w)));
+  if(!recipes.length) return mStatus("Aucun plat possible avec ces exclusions : retirez-en quelques-unes.",true);
+  const budget=parseFloat(($("mBudget").value||"").replace(",",".")), days=+$("mDays").value, ppl=+$("mPpl").value;
+  const meals=$("mMeals").value, bf=$("mBreak").checked, dess=$("mDess").checked;
+  const mode=$("mMode").value, one=$("mStore").value;
+  if(!(budget>0)) return mStatus("Indiquez un budget en euros.",true);
+  const stores=mode==="one"?[one]:FOOD_STORES.filter(s=>enabled.includes(s)&&(!NEAR||NEAR[s]?.length));
+  if(!stores.length) return mStatus("Aucun magasin alimentaire sélectionné.",true);
+  // prix de chaque ingrédient dans chaque magasin retenu
+  const P={}; for(const k in ING){P[k]={};for(const s of stores)P[k][s]=ingPrice(k,s)}
+  const bestOf=k=>{let b=null;for(const s of stores){const x=P[k][s];if(!b||x.p<b.x.p||(x.p===b.x.p&&x.src!=="estimé"&&b.x.src==="estimé"))b={s,x}}return b};
+  const unitCost=k=>bestOf(k).x.p;
+  const recipeCost=r=>Object.entries(r.i).reduce((t,[k,q])=>t+q*unitCost(k),0)*ppl;
+  const slots=[]; for(let d=1;d<=days;d++){ if(meals==="2") slots.push({d,t:"Déjeuner"}); slots.push({d,t:"Dîner"}); }
+  // part fixe : petit-déjeuner et desserts
+  let fixed=0; const extra={};
+  const addQ=(k,q)=>{extra[k]=(extra[k]||0)+q};
+  if(bf) for(const [k,q] of Object.entries(BREAKFAST)) if(!ex.has(k)) addQ(k,q*ppl*days);
+  const dz=DESSERT.filter(d=>!Object.keys(d).some(k=>ex.has(k)));
+  if(dess&&dz.length) slots.forEach((s,i)=>{const d=dz[i%dz.length];for(const [k,q] of Object.entries(d)) addQ(k,q*ppl)});
+  for(const k in extra) fixed+=extra[k]*unitCost(k);
+  // choix des plats : on vise le budget restant par repas, avec de la variété ;
+  // si les emballages font dépasser, on recommence en visant plus bas
+  const maxRep=Math.max(1,Math.ceil(slots.length/recipes.length));
+  const makePlan=(f,maxRep)=>{
+    const costs=recipes.map(r=>({r,c:recipeCost(r),used:0})).sort((a,b)=>a.c-b.c);
+    let left=budget*f-fixed; const plan=[];
+    slots.forEach((s,i)=>{
+      const target=left/(slots.length-i);
+      let pool=costs.filter(x=>x.used<maxRep&&x.c<=target), pick;
+      if(pool.length){ const minUse=Math.min(...pool.map(x=>x.used)); pool=pool.filter(x=>x.used===minUse); pick=pool[pool.length-1]; }
+      else pick=costs.find(x=>x.used<maxRep)||costs[0]; // le moins cher encore disponible
+      pick.used++; left-=pick.c; plan.push({...s,r:pick.r,c:pick.c});
+    });
+    const need={...extra};
+    plan.forEach(p=>{for(const [k,q] of Object.entries(p.r.i)) need[k]=(need[k]||0)+q*ppl});
+    const lines=[];
+    for(const [k,q] of Object.entries(need)){
+      const g=ING[k], b=bestOf(k), packs=Math.max(1,Math.ceil(q/g.pk-0.05));
+      lines.push({k,g,q,packs,s:b.s,x:b.x,cost:packs*g.pk*b.x.p});
+    }
+    // en multi-magasins, les prix seulement estimés vont dans le magasin le plus utilisé (moins de trajets)
+    if(mode!=="one"){
+      const cnt={}; lines.filter(l=>l.x.src!=="estimé").forEach(l=>cnt[l.s]=(cnt[l.s]||0)+1);
+      const main=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a])[0]||stores[0];
+      lines.forEach(l=>{if(l.x.src==="estimé"){l.s=main;l.x=P[l.k][main];l.cost=l.packs*l.g.pk*l.x.p}});
+    }
+    return {plan,lines,total:lines.reduce((t,l)=>t+l.cost,0)};
+  };
+  let res=null;
+  // d'abord un maximum de variété, puis on autorise un peu plus de répétitions si le budget est serré
+  outer: for(let rep=maxRep;rep<=maxRep+3;rep++) for(let f=1;f>=0;f=Math.round((f-0.04)*100)/100){ const r=makePlan(f,rep); if(!res||r.total<res.total) res=r; if(r.total<=budget){res=r;break outer;} }
+  const {plan,lines,total}=res;
+  MENU={budget,days,ppl,plan,lines,total,mode,stores,excl:[...document.querySelectorAll("#mAllerg input:checked")].map(i=>i.value).concat(words)};
+  store.set("menu",MENU); renderMenus();
+  mStatus(total<=budget?"✅ Menus créés dans votre budget.":"⚠️ Même avec les plats les moins chers, le budget est dépassé de "+eur(total-budget)+".",total>budget);
+}
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function mStatus(m,err){$("mStatus").textContent=m;$("mStatus").classList.toggle("err",!!err)}
+let MENU=store.get("menu",null);
+function renderMenus(){
+  const M=MENU; if(!M){$("menuOut").innerHTML="";return}
+  const qtxt=l=>l.g.u==="u"?`${l.packs*l.g.pk} ${l.g.pk>1?"pièces":"pièce"}`:`${l.packs} × ${String(l.g.pk).replace(".",",")} ${l.g.u==="L"?"L":"kg"}`;
+  let h=`<div class="card"><h2>Résumé</h2><div class="tot"><span>Budget</span><span>${eur(M.budget)}</span><span>Courses estimées</span><span class="big">${eur(M.total)}</span><span>${M.total<=M.budget?"Reste":"Dépassement"}</span><span>${eur(Math.abs(M.budget-M.total))}</span></div>
+  <p class="small">${M.days} jour(s) · ${M.ppl} personne(s) · ${M.mode==="one"?"un seul magasin : "+M.stores[0]:"plusieurs magasins"}${M.excl&&M.excl.length?" · sans : "+esc(M.excl.join(", ")):""}. Prix : promos en cours, sinon prix relevés en magasin, sinon prix moyen estimé (indiqué « estimé »). Quantités arrondies aux emballages courants.</p></div>`;
+  h+=`<div class="card"><h2>🍽️ Menus</h2>`;
+  for(let d=1;d<=M.days;d++){
+    const ps=M.plan.filter(p=>p.d===d);
+    h+=`<div class="line"><div class="txt"><b>Jour ${d}</b>${ps.map(p=>`<div>${p.t} : ${p.r.n} <span class="meta">(≈ ${eur(p.c)})</span></div>`).join("")}</div></div>`;
+  }
+  h+=`</div><div class="card"><h2>🛒 Liste de courses</h2>`;
+  const by={}; M.lines.forEach(l=>(by[l.s]=by[l.s]||[]).push(l));
+  for(const s of Object.keys(by)){
+    const sub=by[s].reduce((t,l)=>t+l.cost,0); const shop=NEAR&&NEAR[s]?.[0];
+    h+=`<div class="store"><h3>${s} <span class="meta">· ${eur(sub)}</span></h3>${shop?`<div class="where">${shop.name}${shop.d!=null?" · "+shop.d.toFixed(1).replace(".",",")+" km":""}</div>`:""}`;
+    for(const l of by[s].sort((a,b)=>b.cost-a.cost)){
+      const o=l.x.o, url=o&&o.url?o.url:(STORE_SEARCH[s]||STORE_SEARCH.Intermarché)(l.g.n);
+      const src=l.x.src==="promo"?`<span class="badge">PROMO</span> ${esc(o.product)}`:l.x.src==="relevé"?`${esc(l.x.m.product)}`:"prix estimé";
+      h+=`<div class="line"><input type="checkbox"><div class="txt"><b>${l.g.n}</b><div class="meta">${qtxt(l)} · ${src} · ${eur(l.x.p)}/${l.g.u==="u"?"pièce":l.g.u} · <a href="${esc(url)}" target="_blank" rel="noopener">voir sur le site du magasin</a></div></div><div class="price"><b>${eur(l.cost)}</b></div></div>`;
+    }
+    h+=`</div>`;
+  }
+  h+=`</div>`;
+  $("menuOut").innerHTML=h;
+  $("menuOut").querySelectorAll(".line input").forEach(c=>c.onchange=e=>e.target.closest(".line").classList.toggle("done",e.target.checked));
+}
+$("mStore").innerHTML=FOOD_STORES.map(s=>`<option>${s}</option>`).join("");
+loadPrefs();
+$("mMode").onchange=()=>$("mStoreRow").classList.toggle("hide",$("mMode").value!=="one");
+$("mGo").onclick=async()=>{ $("mGo").disabled=true; try{ if(!DATA) await loadData(); buildMenus(); }catch(e){mStatus("⚠️ "+e.message,true)} finally{$("mGo").disabled=false} };
+$("tabMenu").onclick=()=>{tab("tabMenu");renderMenus()};
 </script>
 </body>
 </html>
