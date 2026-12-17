@@ -569,40 +569,82 @@ const ING = {
   "huile":{n:"Huile",u:"L",ref:1.6,pk:1},
   "cafe":{n:"Café",u:"kg",ref:9,pk:0.25},
   "confiture":{n:"Confiture",u:"kg",ref:3.3,pk:0.37},
-  "cereales":{n:"Céréales",u:"kg",ref:3.2,pk:0.5}
+  "cereales":{n:"Céréales",u:"kg",ref:3.2,pk:0.5},
+  "dinde":{n:"Escalopes de dinde",u:"kg",ref:10,pk:0.5,x:/pane|cordon|jambon|tranche|roti cuit/},
+  "saumon":{n:"Pavés de saumon",u:"kg",ref:18,pk:0.25,x:/fume|tarama|rillette|sushi/},
+  "sardines":{n:"Sardines (conserve)",u:"kg",ref:9,pk:0.135},
+  "maquereaux":{n:"Filets de maquereaux (conserve)",u:"kg",ref:10,pk:0.17},
+  "brocolis":{n:"Brocolis (surgelés)",u:"kg",ref:3,pk:1},
+  "poireaux":{n:"Poireaux",u:"kg",ref:2.5,pk:1},
+  "epinards":{n:"Épinards (surgelés)",u:"kg",ref:2.5,pk:0.75},
+  "petits pois":{n:"Petits pois-carottes (conserve)",u:"kg",ref:2.5,pk:0.8},
+  "chou-fleur":{n:"Chou-fleur (surgelé)",u:"kg",ref:2.6,pk:1},
+  "poivrons":{n:"Poivrons",u:"kg",ref:4,pk:0.5},
+  "concombre":{n:"Concombre",u:"u",ref:1,pk:1},
+  "haricots rouges":{n:"Haricots rouges (conserve)",u:"kg",ref:2,pk:0.4}
 };
-// Recettes : quantités par personne
+// Recettes équilibrées : protéine (p), féculent (f) et légumes ; quantités par personne
 const RECIPES = [
-  {n:"Spaghetti bolognaise",i:{"pates":0.1,"steak hache":0.08,"sauce tomate":0.1,"oignons":0.03,"emmental":0.015}},
-  {n:"Pâtes carbonara",i:{"pates":0.1,"lardons":0.05,"creme fraiche":0.04,"oeufs":0.5,"emmental":0.015}},
-  {n:"Gratin de pâtes au jambon",i:{"pates":0.1,"jambon":0.05,"creme fraiche":0.04,"emmental":0.03}},
-  {n:"Pâtes au thon et tomate",i:{"pates":0.1,"thon":0.05,"sauce tomate":0.1,"oignons":0.02}},
-  {n:"Poulet rôti, pommes de terre",i:{"cuisses de poulet":0.25,"pommes de terre":0.25,"huile":0.01}},
-  {n:"Poulet à la crème, riz",i:{"poulet":0.12,"riz":0.08,"creme fraiche":0.04,"champignons":0.05}},
-  {n:"Poulet curry, riz",i:{"poulet":0.12,"riz":0.08,"creme fraiche":0.03,"oignons":0.03}},
-  {n:"Steak haché, haricots verts",i:{"steak hache":0.12,"haricots verts":0.2}},
-  {n:"Hachis Parmentier",i:{"steak hache":0.1,"pommes de terre":0.25,"lait":0.05,"beurre":0.01,"emmental":0.02,"oignons":0.03}},
-  {n:"Chili con carne, riz",i:{"steak hache":0.08,"riz":0.07,"sauce tomate":0.1,"oignons":0.03,"pois chiches":0.08}},
-  {n:"Côtes de porc, lentilles",i:{"porc":0.15,"lentilles":0.08,"carottes":0.07,"oignons":0.02}},
-  {n:"Saucisses, purée maison",i:{"saucisses":0.15,"pommes de terre":0.25,"lait":0.05,"beurre":0.01}},
-  {n:"Saucisses-lentilles",i:{"saucisses":0.12,"lentilles":0.08,"carottes":0.07,"oignons":0.03}},
-  {n:"Omelette aux pommes de terre",i:{"oeufs":2.5,"pommes de terre":0.2,"oignons":0.03,"huile":0.01}},
-  {n:"Omelette champignons, salade",i:{"oeufs":2.5,"champignons":0.08,"salade":0.25}},
-  {n:"Quiche lorraine, salade",i:{"farine":0.06,"beurre":0.03,"oeufs":1,"lardons":0.05,"creme fraiche":0.05,"lait":0.05,"salade":0.25}},
-  {n:"Pizza maison jambon-fromage",i:{"pate a pizza":0.5,"sauce tomate":0.06,"jambon":0.04,"mozzarella":0.06}},
-  {n:"Poisson blanc, riz, carottes",i:{"poisson":0.13,"riz":0.08,"carottes":0.12,"beurre":0.01}},
-  {n:"Poisson pané maison, haricots verts",i:{"poisson":0.13,"farine":0.02,"oeufs":0.5,"haricots verts":0.2}},
-  {n:"Riz cantonais",i:{"riz":0.09,"oeufs":1,"jambon":0.04,"haricots verts":0.05,"oignons":0.02}},
-  {n:"Ratatouille, œufs au plat, riz",i:{"ratatouille":0.2,"oeufs":2,"riz":0.07}},
-  {n:"Couscous poulet-légumes",i:{"couscous":0.08,"cuisses de poulet":0.2,"carottes":0.1,"courgettes":0.12,"pois chiches":0.06}},
-  {n:"Gratin de courgettes",i:{"courgettes":0.3,"creme fraiche":0.04,"emmental":0.03,"oeufs":1,"pain":0.05}},
-  {n:"Croque-monsieur, salade",i:{"pain":0.1,"jambon":0.04,"emmental":0.03,"beurre":0.01,"salade":0.25}},
-  {n:"Wraps poulet-crudités",i:{"tortillas":2,"poulet":0.08,"tomates":0.08,"salade":0.15}},
-  {n:"Soupe de légumes, tartines fromage",i:{"carottes":0.12,"pommes de terre":0.12,"courgettes":0.12,"oignons":0.03,"pain":0.08,"emmental":0.03}},
-  {n:"Salade composée thon-œufs",i:{"salade":0.3,"thon":0.05,"oeufs":1,"tomates":0.1,"pommes de terre":0.12}},
-  {n:"Lentilles à la tomate, œuf dur",i:{"lentilles":0.09,"sauce tomate":0.08,"oeufs":1,"oignons":0.03}},
-  {n:"Gratin dauphinois, jambon",i:{"pommes de terre":0.3,"lait":0.12,"creme fraiche":0.04,"jambon":0.05}},
-  {n:"Pâtes aux champignons et crème",i:{"pates":0.1,"champignons":0.1,"creme fraiche":0.05,"emmental":0.015}}
+  {n:"Spaghetti bolognaise, salade",p:"boeuf",f:"pates",i:{"pates":0.1,"steak hache":0.08,"sauce tomate":0.1,"oignons":0.03,"emmental":0.015,"salade":0.15}},
+  {n:"Pâtes carbonara, salade verte",p:"porc",f:"pates",i:{"pates":0.1,"lardons":0.05,"creme fraiche":0.04,"oeufs":0.5,"emmental":0.015,"salade":0.2}},
+  {n:"Gratin de pâtes au jambon et brocolis",p:"porc",f:"pates",i:{"pates":0.09,"jambon":0.05,"brocolis":0.15,"creme fraiche":0.04,"emmental":0.03}},
+  {n:"Pâtes au thon, sauce tomate et courgettes",p:"poisson",f:"pates",i:{"pates":0.1,"thon":0.05,"sauce tomate":0.1,"courgettes":0.12,"oignons":0.02}},
+  {n:"Poulet rôti, pommes de terre, haricots verts",p:"volaille",f:"pdt",i:{"cuisses de poulet":0.25,"pommes de terre":0.2,"haricots verts":0.15,"huile":0.01}},
+  {n:"Poulet à la crème et champignons, riz",p:"volaille",f:"riz",i:{"poulet":0.12,"riz":0.08,"creme fraiche":0.04,"champignons":0.08}},
+  {n:"Poulet curry aux courgettes, riz",p:"volaille",f:"riz",i:{"poulet":0.12,"riz":0.08,"creme fraiche":0.03,"courgettes":0.15,"oignons":0.03}},
+  {n:"Steak haché, haricots verts, pommes de terre",p:"boeuf",f:"pdt",i:{"steak hache":0.12,"haricots verts":0.2,"pommes de terre":0.15}},
+  {n:"Hachis Parmentier, salade",p:"boeuf",f:"pdt",i:{"steak hache":0.1,"pommes de terre":0.25,"lait":0.05,"beurre":0.01,"emmental":0.02,"oignons":0.03,"salade":0.15}},
+  {n:"Chili con carne, riz",p:"boeuf",f:"riz",i:{"steak hache":0.08,"riz":0.07,"sauce tomate":0.1,"oignons":0.03,"haricots rouges":0.08,"poivrons":0.06}},
+  {n:"Côtes de porc, lentilles aux carottes",p:"porc",f:"legumineuses",i:{"porc":0.15,"lentilles":0.07,"carottes":0.1,"oignons":0.02}},
+  {n:"Saucisses, purée maison, carottes",p:"porc",f:"pdt",i:{"saucisses":0.13,"pommes de terre":0.22,"lait":0.05,"beurre":0.01,"carottes":0.12}},
+  {n:"Omelette aux pommes de terre, salade",p:"oeuf",f:"pdt",i:{"oeufs":2.5,"pommes de terre":0.2,"oignons":0.03,"huile":0.01,"salade":0.2}},
+  {n:"Omelette aux champignons, riz, salade",p:"oeuf",f:"riz",i:{"oeufs":2.5,"champignons":0.08,"riz":0.06,"salade":0.2}},
+  {n:"Quiche lorraine, salade",p:"porc",f:"pain",i:{"farine":0.06,"beurre":0.03,"oeufs":1,"lardons":0.05,"creme fraiche":0.05,"lait":0.05,"salade":0.25}},
+  {n:"Pizza maison jambon-champignons, salade",p:"porc",f:"pain",i:{"pate a pizza":0.5,"sauce tomate":0.06,"jambon":0.04,"champignons":0.05,"mozzarella":0.06,"salade":0.15}},
+  {n:"Poisson blanc, riz, carottes",p:"poisson",f:"riz",i:{"poisson":0.13,"riz":0.08,"carottes":0.15,"beurre":0.01}},
+  {n:"Poisson pané maison, haricots verts, pommes de terre",p:"poisson",f:"pdt",i:{"poisson":0.13,"farine":0.02,"oeufs":0.5,"haricots verts":0.2,"pommes de terre":0.15}},
+  {n:"Riz cantonais aux petits pois",p:"porc",f:"riz",i:{"riz":0.09,"oeufs":1,"jambon":0.04,"petits pois":0.08,"oignons":0.02}},
+  {n:"Ratatouille, œufs au plat, riz",p:"oeuf",f:"riz",i:{"ratatouille":0.2,"oeufs":2,"riz":0.07}},
+  {n:"Couscous poulet-légumes",p:"volaille",f:"semoule",i:{"couscous":0.08,"cuisses de poulet":0.2,"carottes":0.1,"courgettes":0.12,"pois chiches":0.06}},
+  {n:"Gratin de courgettes, pommes de terre",p:"oeuf",f:"pdt",i:{"courgettes":0.3,"pommes de terre":0.15,"creme fraiche":0.04,"emmental":0.03,"oeufs":1}},
+  {n:"Croque-monsieur, salade et tomates",p:"porc",f:"pain",i:{"pain":0.1,"jambon":0.04,"emmental":0.03,"beurre":0.01,"salade":0.2,"tomates":0.1}},
+  {n:"Wraps poulet-crudités",p:"volaille",f:"pain",i:{"tortillas":2,"poulet":0.08,"tomates":0.08,"salade":0.15,"concombre":0.25}},
+  {n:"Soupe de légumes, tartines au fromage",p:"vege",f:"pain",i:{"carottes":0.12,"pommes de terre":0.12,"courgettes":0.12,"poireaux":0.08,"pain":0.08,"emmental":0.03}},
+  {n:"Salade composée thon-œufs-pommes de terre",p:"poisson",f:"pdt",i:{"salade":0.3,"thon":0.05,"oeufs":1,"tomates":0.1,"pommes de terre":0.12}},
+  {n:"Lentilles à la tomate, œuf dur, carottes",p:"vege",f:"legumineuses",i:{"lentilles":0.09,"sauce tomate":0.08,"oeufs":1,"oignons":0.03,"carottes":0.1}},
+  {n:"Gratin dauphinois, jambon, salade",p:"porc",f:"pdt",i:{"pommes de terre":0.3,"lait":0.12,"creme fraiche":0.04,"jambon":0.05,"salade":0.2}},
+  {n:"Pâtes aux champignons et épinards",p:"vege",f:"pates",i:{"pates":0.1,"champignons":0.08,"epinards":0.12,"creme fraiche":0.04,"emmental":0.02}},
+  {n:"Dinde à la moutarde, petits pois-carottes, riz",p:"volaille",f:"riz",i:{"dinde":0.12,"petits pois":0.12,"carottes":0.08,"creme fraiche":0.03,"riz":0.06}},
+  {n:"Saumon, brocolis, riz",p:"poisson",f:"riz",i:{"saumon":0.12,"brocolis":0.2,"riz":0.07}},
+  {n:"Sardines, pommes de terre vapeur, salade",p:"poisson",f:"pdt",i:{"sardines":0.07,"pommes de terre":0.25,"salade":0.2,"tomates":0.08}},
+  {n:"Maquereaux, salade de pommes de terre et haricots verts",p:"poisson",f:"pdt",i:{"maquereaux":0.08,"pommes de terre":0.22,"haricots verts":0.15,"oignons":0.02}},
+  {n:"Curry de pois chiches aux épinards, riz",p:"vege",f:"riz",i:{"pois chiches":0.12,"epinards":0.12,"sauce tomate":0.08,"oignons":0.03,"riz":0.07,"creme fraiche":0.02}},
+  {n:"Dahl de lentilles aux carottes, riz",p:"vege",f:"legumineuses",i:{"lentilles":0.08,"carottes":0.12,"oignons":0.03,"sauce tomate":0.06,"riz":0.05}},
+  {n:"Gratin de chou-fleur au jambon",p:"porc",f:"pdt",i:{"chou-fleur":0.25,"jambon":0.05,"lait":0.1,"farine":0.01,"beurre":0.01,"emmental":0.03,"pommes de terre":0.12}},
+  {n:"Quiche aux poireaux, salade",p:"oeuf",f:"pain",i:{"farine":0.06,"beurre":0.03,"oeufs":1,"poireaux":0.15,"creme fraiche":0.05,"emmental":0.02,"salade":0.2}},
+  {n:"Velouté poireaux-pommes de terre, œufs durs, pain",p:"oeuf",f:"pain",i:{"poireaux":0.2,"pommes de terre":0.15,"oeufs":1.5,"pain":0.08,"creme fraiche":0.02}},
+  {n:"Taboulé au poulet, tomates et concombre",p:"volaille",f:"semoule",i:{"couscous":0.07,"poulet":0.1,"tomates":0.12,"concombre":0.25,"huile":0.01}},
+  {n:"Poisson blanc, épinards à la crème, pommes de terre",p:"poisson",f:"pdt",i:{"poisson":0.13,"epinards":0.15,"creme fraiche":0.03,"pommes de terre":0.2}},
+  {n:"Omelette aux épinards, pâtes",p:"oeuf",f:"pates",i:{"oeufs":2.5,"epinards":0.15,"pates":0.07,"emmental":0.015}},
+  {n:"Sauté de porc aux poivrons, riz",p:"porc",f:"riz",i:{"porc":0.13,"poivrons":0.12,"oignons":0.03,"riz":0.08,"sauce tomate":0.05}},
+  {n:"Steak haché, brocolis, pommes de terre",p:"boeuf",f:"pdt",i:{"steak hache":0.12,"brocolis":0.2,"pommes de terre":0.18}},
+  {n:"Chili sin carne aux haricots rouges, riz",p:"vege",f:"riz",i:{"haricots rouges":0.12,"riz":0.07,"sauce tomate":0.1,"poivrons":0.08,"oignons":0.03}},
+  {n:"Pâtes aux légumes du soleil",p:"vege",f:"pates",i:{"pates":0.1,"courgettes":0.12,"poivrons":0.08,"sauce tomate":0.08,"emmental":0.03}},
+  {n:"Tarte à la tomate, salade",p:"vege",f:"pain",i:{"farine":0.06,"beurre":0.03,"tomates":0.2,"emmental":0.04,"oeufs":0.5,"salade":0.2}},
+  {n:"Riz sauté aux légumes et œufs",p:"oeuf",f:"riz",i:{"riz":0.09,"oeufs":1.5,"petits pois":0.08,"carottes":0.1,"oignons":0.02}},
+  {n:"Poulet basquaise, riz",p:"volaille",f:"riz",i:{"cuisses de poulet":0.22,"poivrons":0.12,"tomates":0.12,"oignons":0.03,"riz":0.07}},
+  {n:"Blanquette de dinde, riz, carottes",p:"volaille",f:"riz",i:{"dinde":0.13,"carottes":0.12,"champignons":0.05,"creme fraiche":0.04,"riz":0.07}},
+  {n:"Filet de porc, purée de carottes",p:"porc",f:"pdt",i:{"porc":0.14,"carottes":0.2,"pommes de terre":0.12,"beurre":0.01}},
+  {n:"Salade de riz au thon et poivrons",p:"poisson",f:"riz",i:{"riz":0.08,"thon":0.06,"poivrons":0.08,"tomates":0.1,"oeufs":0.5}},
+  {n:"Saumon, poireaux à la crème, pâtes",p:"poisson",f:"pates",i:{"saumon":0.11,"poireaux":0.18,"creme fraiche":0.03,"pates":0.08}},
+  {n:"Œufs cocotte aux épinards, pain",p:"oeuf",f:"pain",i:{"oeufs":2,"epinards":0.15,"creme fraiche":0.03,"pain":0.08}},
+  {n:"Minestrone (soupe de légumes et pâtes)",p:"vege",f:"pates",i:{"pates":0.05,"haricots rouges":0.06,"courgettes":0.12,"carottes":0.1,"sauce tomate":0.08,"emmental":0.02}},
+  {n:"Gratin de brocolis à la dinde",p:"volaille",f:"pdt",i:{"dinde":0.1,"brocolis":0.2,"pommes de terre":0.15,"creme fraiche":0.04,"emmental":0.03}},
+  {n:"Parmentier de poisson aux épinards",p:"poisson",f:"pdt",i:{"poisson":0.12,"pommes de terre":0.25,"lait":0.05,"epinards":0.1,"emmental":0.02}},
+  {n:"Pois chiches rôtis, semoule et légumes",p:"vege",f:"semoule",i:{"pois chiches":0.12,"couscous":0.07,"courgettes":0.12,"carottes":0.1,"poivrons":0.06}},
+  {n:"Steak haché, petits pois-carottes",p:"boeuf",f:"legumineuses",i:{"steak hache":0.12,"petits pois":0.15,"carottes":0.08,"pommes de terre":0.1}},
+  {n:"Saucisses, lentilles",p:"porc",f:"legumineuses",i:{"saucisses":0.12,"lentilles":0.08,"carottes":0.08,"oignons":0.03}},
+  {n:"Poulet rôti, ratatouille, semoule",p:"volaille",f:"semoule",i:{"cuisses de poulet":0.22,"ratatouille":0.18,"couscous":0.07}}
 ];
 const BREAKFAST = {"pain":0.08,"beurre":0.01,"confiture":0.02,"lait":0.2,"cafe":0.012};
 const DESSERT = [{"yaourt":0.125},{"pommes":0.15},{"bananes":0.15}];
@@ -636,9 +678,9 @@ const ALLERG = {
   "Gluten":["pates","couscous","farine","pain","pate a pizza","tortillas","cereales"],
   "Lait / lactose":["lait","beurre","creme fraiche","emmental","mozzarella","yaourt"],
   "Œufs":["oeufs"],
-  "Poisson":["thon","poisson"],
+  "Poisson":["thon","poisson","saumon","sardines","maquereaux"],
   "Sans porc":["porc","saucisses","jambon","lardons"],
-  "Végétarien":["poulet","cuisses de poulet","steak hache","porc","saucisses","jambon","lardons","thon","poisson"]
+  "Végétarien":["poulet","cuisses de poulet","dinde","steak hache","porc","saucisses","jambon","lardons","thon","poisson","saumon","sardines","maquereaux"]
 };
 const MPREF_IDS=["mBudget","mDays","mPpl","mMeals","mBreak","mDess","mMode","mStore","mDislike"];
 function savePrefs(){
@@ -662,12 +704,16 @@ function excludedIngs(){
     const hay=norm(k+" "+ING[k].n);
     if(words.some(w=>w.split(" ").every(x=>hay.includes(" "+x)||hay.includes(" "+x.replace(/s$/,""))))) ex.add(k);
   }
-  return {ex,words};
+  // mots qui désignent une famille entière (« poisson » = thon, saumon, sardines…)
+  const FAM={poisson:["poisson"],poissons:["poisson"],porc:["porc"],boeuf:["boeuf"],viande:["boeuf","porc","volaille"],viandes:["boeuf","porc","volaille"],volaille:["volaille"],poulet:["volaille"],oeuf:["oeuf"],oeufs:["oeuf"]};
+  const fam=new Set(); words.forEach(w=>(FAM[w]||[]).forEach(f=>fam.add(f)));
+  if(fam.has("poisson")) ["thon","poisson","saumon","sardines","maquereaux"].forEach(k=>ex.add(k));
+  return {ex,words,fam};
 }
 function buildMenus(){
   savePrefs();
-  const {ex,words}=excludedIngs();
-  const recipes=RECIPES.filter(r=>!Object.keys(r.i).some(k=>ex.has(k))&&!words.some(w=>norm(r.n).includes(" "+w)));
+  const {ex,words,fam}=excludedIngs();
+  const recipes=RECIPES.filter(r=>!fam.has(r.p)&&!Object.keys(r.i).some(k=>ex.has(k))&&!words.some(w=>norm(r.n).includes(" "+w)));
   if(!recipes.length) return mStatus("Aucun plat possible avec ces exclusions : retirez-en quelques-unes.",true);
   const budget=parseFloat(($("mBudget").value||"").replace(",",".")), days=+$("mDays").value, ppl=+$("mPpl").value;
   const meals=$("mMeals").value, bf=$("mBreak").checked, dess=$("mDess").checked;
@@ -690,16 +736,29 @@ function buildMenus(){
   for(const k in extra) fixed+=extra[k]*unitCost(k);
   // choix des plats : on vise le budget restant par repas, avec de la variété ;
   // si les emballages font dépasser, on recommence en visant plus bas
-  const maxRep=Math.max(1,Math.ceil(slots.length/recipes.length));
-  const makePlan=(f,maxRep)=>{
-    const costs=recipes.map(r=>({r,c:recipeCost(r),used:0})).sort((a,b)=>a.c-b.c);
-    let left=budget*f-fixed; const plan=[];
+  // Équilibre sur la semaine : poisson au moins 2 fois, viande rouge et porc limités, plats sans viande réguliers
+  const wk=Math.max(1,slots.length/14);
+  const MIN={poisson:2*wk,vege:2*wk,oeuf:1*wk}, MAX={boeuf:Math.ceil(2*wk),porc:Math.ceil(3*wk),volaille:Math.ceil(4*wk)};
+  const makePlan=(f)=>{
+    const costs=recipes.map(r=>({r,c:recipeCost(r),used:0}));
+    let left=budget*f-fixed; const plan=[], cnt={};
     slots.forEach((s,i)=>{
-      const target=left/(slots.length-i);
-      let pool=costs.filter(x=>x.used<maxRep&&x.c<=target), pick;
-      if(pool.length){ const minUse=Math.min(...pool.map(x=>x.used)); pool=pool.filter(x=>x.used===minUse); pick=pool[pool.length-1]; }
-      else pick=costs.find(x=>x.used<maxRep)||costs[0]; // le moins cher encore disponible
-      pick.used++; left-=pick.c; plan.push({...s,r:pick.r,c:pick.c});
+      const target=left/(slots.length-i), prev=plan[i-1], same=plan.filter(x=>x.d===s.d);
+      const minUsed=Math.min(...costs.map(x=>x.used));
+      let best=null, bs=Infinity;
+      for(const x of costs){
+        if(x.used>minUsed) continue;                        // jamais deux fois le même plat tant qu'il en reste d'autres
+        if(prev&&x.r===prev.r) continue;                    // jamais le même plat deux repas de suite
+        let sc=x.c>target?(x.c-target)*3:(target-x.c)*0.6;  // coller au budget
+        if(prev&&x.r.p===prev.r.p) sc+=6;                   // varier la protéine d'un repas à l'autre
+        if(prev&&x.r.f===prev.r.f) sc+=3;                   // et le féculent
+        if(same.some(y=>y.r.p===x.r.p)) sc+=4;              // déjeuner et dîner différents
+        if(MAX[x.r.p]!=null&&(cnt[x.r.p]||0)>=MAX[x.r.p]) sc+=10;
+        const due=MIN[x.r.p]!=null?MIN[x.r.p]*(i+1)/slots.length-(cnt[x.r.p]||0):0;
+        if(due>0) sc-=4*due;                                 // rattraper poisson / végétarien
+        if(sc<bs){bs=sc;best=x}
+      }
+      best.used++; left-=best.c; cnt[best.r.p]=(cnt[best.r.p]||0)+1; plan.push({...s,r:best.r,c:best.c});
     });
     const need={...extra};
     plan.forEach(p=>{for(const [k,q] of Object.entries(p.r.i)) need[k]=(need[k]||0)+q*ppl});
@@ -717,25 +776,26 @@ function buildMenus(){
     return {plan,lines,total:lines.reduce((t,l)=>t+l.cost,0)};
   };
   let res=null;
-  // d'abord un maximum de variété, puis on autorise un peu plus de répétitions si le budget est serré
-  outer: for(let rep=maxRep;rep<=maxRep+3;rep++) for(let f=1;f>=0;f=Math.round((f-0.04)*100)/100){ const r=makePlan(f,rep); if(!res||r.total<res.total) res=r; if(r.total<=budget){res=r;break outer;} }
+  for(let f=1;f>=0;f=Math.round((f-0.04)*100)/100){ const r=makePlan(f); if(!res||r.total<res.total) res=r; if(r.total<=budget){res=r;break;} }
   const {plan,lines,total}=res;
   MENU={budget,days,ppl,plan,lines,total,mode,stores,excl:[...document.querySelectorAll("#mAllerg input:checked")].map(i=>i.value).concat(words)};
   store.set("menu",MENU); renderMenus();
   mStatus(total<=budget?"✅ Menus créés dans votre budget.":"⚠️ Même avec les plats les moins chers, le budget est dépassé de "+eur(total-budget)+".",total>budget);
 }
+const PICON={boeuf:"🥩",porc:"🐖",volaille:"🍗",poisson:"🐟",oeuf:"🥚",vege:"🌱"};
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 function mStatus(m,err){$("mStatus").textContent=m;$("mStatus").classList.toggle("err",!!err)}
 let MENU=store.get("menu",null);
 function renderMenus(){
   const M=MENU; if(!M){$("menuOut").innerHTML="";return}
   const qtxt=l=>l.g.u==="u"?`${l.packs*l.g.pk} ${l.g.pk>1?"pièces":"pièce"}`:`${l.packs} × ${String(l.g.pk).replace(".",",")} ${l.g.u==="L"?"L":"kg"}`;
-  let h=`<div class="card"><h2>Résumé</h2><div class="tot"><span>Budget</span><span>${eur(M.budget)}</span><span>Courses estimées</span><span class="big">${eur(M.total)}</span><span>${M.total<=M.budget?"Reste":"Dépassement"}</span><span>${eur(Math.abs(M.budget-M.total))}</span></div>
-  <p class="small">${M.days} jour(s) · ${M.ppl} personne(s) · ${M.mode==="one"?"un seul magasin : "+M.stores[0]:"plusieurs magasins"}${M.excl&&M.excl.length?" · sans : "+esc(M.excl.join(", ")):""}. Prix : promos en cours, sinon prix relevés en magasin, sinon prix moyen estimé (indiqué « estimé »). Quantités arrondies aux emballages courants.</p></div>`;
+  let h=`<div class="card"><h2>Résumé</h2><div class="tot"><span>Budget</span><span>${eur(M.budget)}</span><span>Courses estimées</span><span class="big"${M.total>M.budget?' style="color:var(--red)"':""}>${eur(M.total)}</span><span>${M.total<=M.budget?"Reste":"Dépassement"}</span><span>${eur(Math.abs(M.budget-M.total))}</span></div>
+  <p class="small">${M.days} jour(s) · ${M.ppl} personne(s) · ${M.mode==="one"?"un seul magasin : "+M.stores[0]:"plusieurs magasins"}${M.excl&&M.excl.length?" · sans : "+esc(M.excl.join(", ")):""}. Prix : promos en cours, sinon prix relevés en magasin, sinon prix moyen estimé (indiqué « estimé »). Quantités arrondies aux emballages courants.</p>
+  <p class="small">Équilibre : chaque repas associe une protéine, un féculent et des légumes ; aucun plat ne se répète${M.plan.length>new Set(M.plan.map(p=>p.r.n)).size?" (sauf quelques-uns, faute d'assez de plats compatibles avec vos exclusions)":""}. Sur la période : ${Object.entries(M.plan.reduce((m,p)=>(m[p.r.p]=(m[p.r.p]||0)+1,m),{})).filter(([k])=>PICON[k]).map(([k,v])=>PICON[k]+" "+v).join(" · ")}.</p></div>`;
   h+=`<div class="card"><h2>🍽️ Menus</h2>`;
   for(let d=1;d<=M.days;d++){
     const ps=M.plan.filter(p=>p.d===d);
-    h+=`<div class="line"><div class="txt"><b>Jour ${d}</b>${ps.map(p=>`<div>${p.t} : ${p.r.n} <span class="meta">(≈ ${eur(p.c)})</span></div>`).join("")}</div></div>`;
+    h+=`<div class="line"><div class="txt"><b>Jour ${d}</b>${ps.map(p=>`<div>${p.t} : ${p.r.n} <span class="meta">${PICON[p.r.p]||""} ≈ ${eur(p.c)}</span></div>`).join("")}</div></div>`;
   }
   h+=`</div><div class="card"><h2>🛒 Liste de courses</h2>`;
   const by={}; M.lines.forEach(l=>(by[l.s]=by[l.s]||[]).push(l));
